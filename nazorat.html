@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="robots" content="noindex">
+<title>NOYOB — Agentlar nazorati</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root{--bg:#f1f5f9;--panel:#fff;--ink:#0f172a;--ink2:#64748b;--line:#e2e8f0;--gold:#c8a24a;
+  --ok:#12b76a;--warn:#f79009;--bad:#e04f4f;--blue:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+.app{max-width:980px;margin:0 auto;padding:0 12px 40px}
+header{position:sticky;top:0;z-index:500;background:var(--bg);padding:10px 0 8px}
+.r1{display:flex;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:18px}.brand span{color:var(--gold)}
+.brand small{font-weight:600;color:var(--ink2);font-size:13px;margin-left:4px}
+.r1 .bo{flex:1}
+.ikon{border:1px solid var(--line);background:#fff;border-radius:10px;height:38px;min-width:42px;padding:0 10px;font-weight:700}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;height:42px;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kunnav{display:flex;align-items:center;gap:8px;margin:12px 0 4px}
+.kunnav b{flex:1;text-align:center;font-size:16px}
+.yangilandi{text-align:center;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.karta{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.07)}
+h3.sar{margin:18px 2px 8px;font-size:15px;color:var(--ink2)}
+.agentlar{display:grid;gap:12px}
+@media(min-width:720px){.agentlar{grid-template-columns:1fr 1fr}}
+.ag h4{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.nuqta{width:12px;height:12px;border-radius:50%;flex:none}
+.ag .vaqt{font-size:13px;color:var(--ink2);font-weight:600;margin-left:auto}
+.prog{height:8px;background:#f1f5f9;border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.raqam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.raqam div{background:#f8fafc;border-radius:10px;padding:8px 4px;text-align:center}
+.raqam b{display:block;font-size:18px}
+.raqam span{font-size:11px;color:var(--ink2)}
+.ogoh{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ogoh span{background:#fee2e2;color:#991b1b;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
+.ogoh span.s{background:#fef3c7;color:#92400e}
+.ink{margin-top:10px;background:#fffbeb;border-radius:10px;padding:8px 10px;font-size:14px}
+#xarita{height:380px;border-radius:16px;overflow:hidden;background:#e2e8f0;z-index:1}
+.filtr{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filtr button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:600;font-size:13px}
+.filtr button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.izoh{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+.izoh i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.vz{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vz:last-child{border-bottom:none}
+.vz .ch{width:5px;border-radius:4px;flex:none}
+.vz .t{flex:1;min-width:0}
+.vz .t b{font-size:15px}
+.vz .m{font-size:13px;color:var(--ink2)}
+.vz .s{font-weight:800;white-space:nowrap}
+.teg{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;margin-right:4px}
+.teg.q{background:#fee2e2;color:#991b1b}.teg.y{background:#dcfce7;color:#166534}.teg.s{background:#fef3c7;color:#92400e}
+.teg.k{background:#e0e7ff;color:#3730a3}
+.rs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rs img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#f1f5f9;cursor:pointer}
+.bosh{color:var(--ink2);text-align:center;padding:24px 10px}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--ink);color:#fff}
+.btn.och{background:#e2e8f0;color:var(--ink)}
+.btn.kichik{padding:7px 11px;font-size:13px;border-radius:9px}
+.inp{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#f8fafc;width:100%}
+.qator{display:flex;gap:8px;align-items:center}
+.agq{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.agq .t{flex:1;min-width:160px}
+.kod{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:3px;background:#fffbeb;
+  border-radius:8px;padding:4px 10px}
+.dkq{padding:12px 0;border-bottom:1px solid var(--line)}
+.dkq .bosh2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dkq b{flex:1;min-width:140px}
+.dkq select{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff}
+.kunlar{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.kunlar button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:38px;height:34px;font-weight:700;font-size:13px}
+.kunlar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}
+.ov.on{display:flex}
+.ov img{max-width:100%;max-height:100%;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;
+  border-radius:12px;font-weight:600;display:none;z-index:3000}
+.kirish{max-width:420px;margin:60px auto}
+.leaflet-popup-content{font:14px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;margin:10px 12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="r1"><div class="brand">NOYOB<span>.</span><small>agentlar nazorati</small></div><div class="bo"></div>
+      <button class="ikon" onclick="yukla(true)" title="Yangilash">↻</button></div>
+    <div class="tabs" id="tabs">
+      <button data-t="kun" class="on" onclick="tab('kun')">📅 Kun</button>
+      <button data-t="agent" onclick="tab('agent')">👥 Agentlar</button>
+      <button data-t="dokon" onclick="tab('dokon')">🏪 Do'konlar</button>
+    </div>
+  </header>
+
+  <section id="tKirish" class="kirish karta" hidden>
+    <h3 style="margin-top:0">Nazorat paneliga kirish</h3>
+    <p style="color:var(--ink2)">Telegram'dagi havolani shu telefonda bir marta oching — kalit saqlanadi.</p>
+    <input class="inp" id="kUrl" placeholder="API manzili (https://...)"><br><br>
+    <input class="inp" id="kKalit" placeholder="Nazorat kaliti" type="password"><br><br>
+    <button class="btn" onclick="qolKirish()">Kirish</button>
+  </section>
+
+  <section id="tKun">
+    <div class="kunnav"><button class="ikon" onclick="kunOt(-1)">‹</button><b id="kunSar">Bugun</b><button class="ikon" onclick="kunOt(1)">›</button></div>
+    <div class="yangilandi" id="yangVaqt"></div>
+    <div class="agentlar" id="agKartalar"></div>
+    <h3 class="sar">Xarita</h3>
+    <div class="filtr" id="filtr"></div>
+    <div id="xarita"></div>
+    <div class="izoh"><span><i style="background:var(--ok)"></i>buyurtma</span><span><i style="background:var(--warn)"></i>buyurtmasiz</span>
+      <span><i style="background:var(--bad)"></i>joydan uzoq / GPS yo'q</span><span><i style="background:#3b82f6"></i>hozir vizitda</span>
+      <span><i style="background:#cbd5e1"></i>rejada, borilmagan</span><span>chiziq — agent yo'li</span></div>
+    <h3 class="sar">Vizitlar</h3>
+    <div class="karta" id="vzRoyxat"></div>
+    <div id="qolganBlok"></div>
+    <button class="btn och" style="width:100%;margin-top:6px" onclick="hisobotYubor()">📨 Kun hisobotini hozir Telegram'ga yuborish</button>
+  </section>
+
+  <section id="tAgent" hidden>
+    <div class="karta">
+      <h3 style="margin:0 0 10px">Yangi agent</h3>
+      <div class="qator"><input class="inp" id="yAgent" placeholder="Ism (masalan: Jasur)"><button class="btn" onclick="agentQosh()">Qo'shish</button></div>
+      <p style="font-size:13px;color:var(--ink2);margin:10px 0 0">Agent telefonida <b id="agentHavola"></b> ni ochadi → kompaniya PIN'i → shu yerda chiqqan 6 xonali kod.
+        Kodni almashtirsangiz, eski telefon o'zi chiqib ketadi.</p>
+    </div>
+    <div class="karta" id="agRoyxat"></div>
+  </section>
+
+  <section id="tDokon" hidden>
+    <div class="karta" style="font-size:13px;color:var(--ink2)">Agent birinchi «Keldim» bosganda do'kon joyi (GPS) saqlanadi va keyingi vizitlar shu nuqta bilan solishtiriladi.
+      Joy noto'g'ri saqlangan bo'lsa «joyni tozalash» bosing — keyingi vizitda qayta saqlanadi.</div>
+    <input class="inp" id="dQ" placeholder="Do'kon qidirish..." oninput="dokonChiz()" style="margin-bottom:10px">
+    <div class="karta" id="dkRoyxat"></div>
+  </section>
+</div>
+<div class="ov" id="ovRasm" onclick="this.classList.remove('on')"><img id="katta"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n || 0));
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad = n => String(n).padStart(2,'0');
+const HAFTA = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const RANG = ['#2563eb','#9333ea','#0891b2','#db2777','#65a30d','#ea580c'];
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2000); }
+function mahalliyKun(d = new Date()){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+/* kirish: havola #u=...&k=... bilan keladi, saqlanadi va manzildan o'chiriladi */
+(function(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.get('u') && h.get('k')){
+    localStorage.setItem('nz_url', h.get('u').replace(/\/$/, ''));
+    localStorage.setItem('nz_kalit', h.get('k'));
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+let URL_ = localStorage.getItem('nz_url') || '', KALIT = localStorage.getItem('nz_kalit') || '';
+function qolKirish(){
+  URL_ = $('kUrl').value.trim().replace(/\/$/, ''); KALIT = $('kKalit').value.trim();
+  localStorage.setItem('nz_url', URL_); localStorage.setItem('nz_kalit', KALIT);
+  $('tKirish').hidden = true; tab('kun');
+}
+async function api(yol, body){
+  const o = {headers:{'X-Nazorat-Kalit':KALIT}};
+  if(body !== undefined){ o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+  const r = await fetch(URL_ + yol, o);
+  if(r.status === 403){ kirishKerak(); throw new Error('kalit'); }
+  return r.json();
+}
+function kirishKerak(){ for(const s of ['tKun','tAgent','tDokon']) $(s).hidden = true; $('tKirish').hidden = false; $('kUrl').value = URL_; }
+
+let TAB = 'kun', KUN = mahalliyKun(), D = null, FILTR = null, AGENTLAR = [];
+const agentRang = id => RANG[Math.max(0, AGENTLAR.findIndex(a => a.id === id)) % RANG.length];
+function tab(t){
+  TAB = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('tKun').hidden = t !== 'kun'; $('tAgent').hidden = t !== 'agent'; $('tDokon').hidden = t !== 'dokon';
+  yukla();
+}
+async function yukla(qolda){
+  if(!URL_ || !KALIT) return kirishKerak();
+  try{
+    AGENTLAR = (await api('/nazorat/agentlar')).agentlar || [];
+    if(TAB === 'kun') await kunYukla();
+    if(TAB === 'agent') agentChiz();
+    if(TAB === 'dokon') await dokonYukla();
+    if(qolda) toast('Yangilandi');
+  }catch(e){ if(e.message !== 'kalit') toast('Server javob bermadi'); }
+}
+function kunOt(d){
+  const t = new Date(KUN + 'T12:00:00'); t.setDate(t.getDate() + d);
+  const y = mahalliyKun(t); if(y > mahalliyKun()) return;
+  KUN = y; kunYukla();
+}
+
+/* ============ KUN ============ */
+async function kunYukla(){
+  $('kunSar').textContent = (KUN === mahalliyKun() ? 'Bugun · ' : '') + KUN.split('-').reverse().join('.');
+  D = await api('/nazorat/kun?kun=' + KUN);
+  $('kunSar').textContent += ` · ${D.hafta_kuni}`;
+  $('yangVaqt').textContent = 'yangilandi ' + new Date().toTimeString().slice(0,5);
+  agentKartalar(); filtrChiz(); xarita(); vizitRoyxat(); qolganChiz();
+}
+function agentKartalar(){
+  const ag = D.agentlar.filter(a => a.faol || a.vizit);
+  if(!ag.length){ $('agKartalar').innerHTML = `<div class="karta bosh">Agent yo'q. «👥 Agentlar» bo'limida qo'shing.</div>`; return; }
+  $('agKartalar').innerHTML = ag.map(a => {
+    const foiz = a.reja ? Math.round(a.bajarildi / a.reja * 100) : 0;
+    const og = [];
+    if(a.uzoq) og.push(`<span>📍 ${a.uzoq} ta joyidan uzoq</span>`);
+    if(a.gps_yoq) og.push(`<span>${a.gps_yoq} ta GPS'siz</span>`);
+    if(a.rasmsiz) og.push(`<span>${a.rasmsiz} ta rasmsiz</span>`);
+    if(a.ochiq) og.push(`<span class="s">⏱ ${a.ochiq} ta ochiq vizit</span>`);
+    return `<div class="karta ag"><h4><span class="nuqta" style="background:${agentRang(a.id)}"></span>${esc(a.ism)}`+
+      `<span class="vaqt">${a.vizit ? `${a.boshladi}–${a.tugatdi || '…'}` : 'vizit yo‘q'}</span></h4>`+
+      `<div class="prog"><i style="width:${foiz}%"></i></div><div style="font-size:13px;color:var(--ink2)">Reja: <b style="color:var(--ink)">${a.bajarildi}/${a.reja}</b> do'kon${a.reja?` (${foiz}%)`:''}</div>`+
+      `<div class="raqam"><div><b>${a.vizit}</b><span>vizit</span></div><div><b>${a.buyurtma}</b><span>buyurtma</span></div>`+
+      `<div><b>${a.vizit ? Math.round(a.buyurtmali_vizit / a.vizit * 100) : 0}%</b><span>konversiya</span></div></div>`+
+      `<div style="margin-top:10px;font-size:18px;font-weight:800">${fmt(a.summa)} <span style="font-size:13px;color:var(--ink2);font-weight:600">so'm buyurtma</span></div>`+
+      (a.inkasso ? `<div class="ink">💰 Qarzdan yig'di: <b>${fmt(a.inkasso)} so'm</b> — kassaga topshirishi kerak</div>` : '')+
+      (og.length ? `<div class="ogoh">${og.join('')}</div>` : '') + `</div>`;
+  }).join('');
+}
+function filtrChiz(){
+  const ag = D.agentlar.filter(a => a.vizit || a.reja);
+  $('filtr').innerHTML = `<button class="${!FILTR?'on':''}" onclick="FILTR=null;filtrChiz();xarita();vizitRoyxat()">Hammasi</button>` +
+    ag.map(a => `<button class="${FILTR===a.id?'on':''}" onclick="FILTR='${a.id}';filtrChiz();xarita();vizitRoyxat()">`+
+      `<span class="nuqta" style="display:inline-block;width:9px;height:9px;background:${agentRang(a.id)};margin-right:5px"></span>${esc(a.ism)}</button>`).join('');
+}
+const vizitlarF = () => D.vizitlar.filter(v => !FILTR || v.agent_id === FILTR);
+function natijaRang(v){
+  if(v.joy === 'uzoq' || v.joy === 'gps_yoq') return '#e04f4f';
+  if(v.holat !== 'yopiq') return '#3b82f6';
+  return v.natija === 'buyurtma' ? '#12b76a' : '#f79009';
+}
+let MAP = null, QATLAM = null;
+function xarita(){
+  if(typeof L === 'undefined'){ $('xarita').innerHTML = '<div class="bosh">Xarita yuklanmadi — internetni tekshiring</div>'; return; }
+  if(!MAP){
+    MAP = L.map('xarita');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(MAP);
+    QATLAM = L.layerGroup().addTo(MAP);
+  }
+  QATLAM.clearLayers();
+  const nuqtalar = [];
+  const guruh = {};
+  for(const v of vizitlarF()){
+    if(v.keldi.lat == null) continue;
+    (guruh[v.agent_id] = guruh[v.agent_id] || []).push(v);
+  }
+  for(const [aid, vs] of Object.entries(guruh)){
+    const yol = vs.map(v => [v.keldi.lat, v.keldi.lon]);
+    if(yol.length > 1) L.polyline(yol, {color:agentRang(aid), weight:3, opacity:.6, dashArray:'6 6'}).addTo(QATLAM);
+    vs.forEach((v, i) => {
+      nuqtalar.push([v.keldi.lat, v.keldi.lon]);
+      L.circleMarker([v.keldi.lat, v.keldi.lon], {radius:10, color:agentRang(aid), weight:3, fillColor:natijaRang(v), fillOpacity:.95})
+        .bindTooltip(String(i + 1), {permanent:true, direction:'center', className:'', opacity:.9})
+        .bindPopup(`<b>${esc(v.mijoz)}</b><br>${esc(v.agent)} · ${v.keldi.vaqt.slice(11,16)}${v.ketdi?'–'+v.ketdi.vaqt.slice(11,16):''}<br>`+
+          `${v.natija === 'buyurtma' ? '🛒 ' + fmt(v.summa) + " so'm" : v.holat === 'yopiq' ? '✖ ' + esc(v.sabab || 'buyurtmasiz') : '⏱ vizitda'}`+
+          `${v.joy === 'uzoq' ? `<br><b style="color:#e04f4f">⚠ do'kondan ${fmt(v.masofa)} m uzoqda</b>` : ''}`)
+        .addTo(QATLAM);
+    });
+  }
+  for(const d of D.reja_qolgan){
+    if(d.lat == null || (FILTR && d.agent_id !== FILTR)) continue;
+    nuqtalar.push([d.lat, d.lon]);
+    L.circleMarker([d.lat, d.lon], {radius:7, color:'#94a3b8', weight:2, fillColor:'#e2e8f0', fillOpacity:1, dashArray:'3 3'})
+      .bindPopup(`<b>${esc(d.ism)}</b><br>rejada edi — borilmagan`).addTo(QATLAM);
+  }
+  if(nuqtalar.length) MAP.fitBounds(nuqtalar, {padding:[30,30], maxZoom:16});
+  else MAP.setView([40.5286, 70.9425], 12);        // Qo'qon
+  setTimeout(() => MAP.invalidateSize(), 50);
+}
+function vizitRoyxat(){
+  const vs = vizitlarF().slice().reverse();
+  if(!vs.length){ $('vzRoyxat').innerHTML = '<div class="bosh">Bu kunda vizit yo\'q</div>'; return; }
+  $('vzRoyxat').innerHTML = vs.map(v => {
+    const t = [];
+    if(v.joy === 'uzoq') t.push(`<span class="teg q">📍 ${fmt(v.masofa)} m uzoq</span>`);
+    if(v.joy === 'gps_yoq') t.push(`<span class="teg q">GPS yo'q</span>`);
+    if(v.joy === 'yangi') t.push(`<span class="teg k">yangi do'kon</span>`);
+    if(v.joy === 'mos') t.push(`<span class="teg y">joyida</span>`);
+    if(!v.rejada) t.push(`<span class="teg s">rejadan tashqari</span>`);
+    if(v.holat === 'yopiq' && !(v.rasmlar || []).length) t.push(`<span class="teg q">rasmsiz</span>`);
+    const nat = v.holat !== 'yopiq' ? '⏱ hozir vizitda' : v.natija === 'buyurtma'
+      ? `🛒 buyurtma` : `✖ ${esc(v.sabab || 'buyurtmasiz')}`;
+    return `<div class="vz"><div class="ch" style="background:${natijaRang(v)}"></div><div class="t">`+
+      `<b>${esc(v.mijoz)}</b> <span class="m">· ${esc(v.agent)}</span>`+
+      `<div class="m">${v.keldi.vaqt.slice(11,16)}${v.ketdi ? '–' + v.ketdi.vaqt.slice(11,16) : ''}${v.davomiylik != null ? ` (${v.davomiylik} daq)` : ''} · ${nat}</div>`+
+      `<div style="margin-top:4px">${t.join('')}</div>`+
+      (v.inkasso ? `<div class="m">💰 qarzdan olindi: <b style="color:var(--ink)">${fmt(v.inkasso)}</b></div>` : '')+
+      (v.izoh ? `<div class="m">📝 ${esc(v.izoh)}</div>` : '')+
+      `<div class="rs">${(v.rasmlar || []).map(f => `<img data-f="${esc(f)}" alt="">`).join('')}</div>`+
+      `</div><div class="s">${v.summa ? fmt(v.summa) : ''}</div></div>`;
+  }).join('');
+  document.querySelectorAll('#vzRoyxat img[data-f]').forEach(rasmYukla);
+}
+const RASM = {};
+async function rasmYukla(img){
+  const f = img.dataset.f;
+  img.onclick = () => { if(RASM[f]){ $('katta').src = RASM[f]; $('ovRasm').classList.add('on'); } };
+  if(RASM[f]){ img.src = RASM[f]; return; }
+  try{
+    const r = await fetch(URL_ + '/nazorat/rasm?f=' + encodeURIComponent(f), {headers:{'X-Nazorat-Kalit':KALIT}});
+    if(r.ok){ RASM[f] = URL.createObjectURL(await r.blob()); img.src = RASM[f]; }
+  }catch(e){}
+}
+function qolganChiz(){
+  const q = D.reja_qolgan.filter(d => !FILTR || d.agent_id === FILTR);
+  if(!q.length){ $('qolganBlok').innerHTML = ''; return; }
+  const ism = id => (AGENTLAR.find(a => a.id === id) || {}).ism || '—';
+  $('qolganBlok').innerHTML = `<h3 class="sar">Rejada bo'lgan, borilmagan (${q.length})</h3><div class="karta">` +
+    q.map(d => `<div class="vz"><div class="ch" style="background:#cbd5e1"></div><div class="t"><b>${esc(d.ism)}</b>`+
+      `<div class="m">${esc(ism(d.agent_id))}${d.tel ? ' · ' + esc(d.tel) : ''}</div></div></div>`).join('') + `</div>`;
+}
+async function hisobotYubor(){
+  if(!confirm(`${KUN.split('-').reverse().join('.')} kun hisoboti Telegram'ga yuborilsinmi?`)) return;
+  try{ const d = await api('/nazorat/hisobot/yubor?kun=' + KUN, {}); toast(d.yuborildi ? 'Yuborildi ✓' : 'Yuborilmadi (agent yo‘q yoki bot sozlanmagan)'); }
+  catch(e){ toast('Xato'); }
+}
+
+/* ============ AGENTLAR ============ */
+function agentChiz(){
+  $('agentHavola').textContent = new URL('agent.html', location.href).href;
+  if(!AGENTLAR.length){ $('agRoyxat').innerHTML = '<div class="bosh">Hali agent yo\'q</div>'; return; }
+  $('agRoyxat').innerHTML = AGENTLAR.map(a => `<div class="agq" style="${a.faol ? '' : 'opacity:.5'}">`+
+    `<span class="nuqta" style="background:${agentRang(a.id)}"></span><div class="t"><b>${esc(a.ism)}</b>`+
+    `<div style="font-size:12px;color:var(--ink2)">${a.faol ? 'faol' : "o'chirilgan"} · qo'shildi ${esc((a.yaratildi || '').slice(0,10))}</div></div>`+
+    `<span class="kod">${esc(a.kod)}</span>`+
+    `<button class="btn och kichik" onclick="agentTahrir('${a.id}',{yangi_kod:true},'Yangi kod berilsinmi? Eski telefon chiqib ketadi.')">🔑 Yangi kod</button>`+
+    `<button class="btn och kichik" onclick="agentIsm('${a.id}')">✏️</button>`+
+    `<button class="btn och kichik" onclick="agentTahrir('${a.id}',{faol:${!a.faol}},'${a.faol ? "Agent o‘chirilsinmi? Telefoni ishlamay qoladi." : 'Agent qayta yoqilsinmi?'}')">${a.faol ? "O'chirish" : 'Yoqish'}</button>`+
+    `</div>`).join('');
+}
+async function agentQosh(){
+  const ism = $('yAgent').value.trim(); if(ism.length < 2){ toast('Ism yozing'); return; }
+  const d = await api('/nazorat/agent', {ism});
+  if(d.agent){ $('yAgent').value = ''; toast(`${d.agent.ism} qo'shildi — kod ${d.agent.kod}`); yukla(); }
+  else toast(d.error || 'Xato');
+}
+async function agentTahrir(id, o, savol){
+  if(savol && !confirm(savol)) return;
+  const d = await api('/nazorat/agent/' + id, o);
+  if(d.ok){ toast('Saqlandi'); yukla(); } else toast(d.error || 'Xato');
+}
+function agentIsm(id){
+  const a = AGENTLAR.find(x => x.id === id); const ism = prompt('Yangi ism', a ? a.ism : '');
+  if(ism && ism.trim().length > 1) agentTahrir(id, {ism:ism.trim()});
+}
+
+/* ============ DO'KONLAR ============ */
+let DOKONLAR = [];
+async function dokonYukla(){ DOKONLAR = (await api('/nazorat/dokonlar')).dokonlar || []; dokonChiz(); }
+function dokonChiz(){
+  const q = ($('dQ').value || '').toLowerCase();
+  const l = DOKONLAR.filter(d => !q || (d.ism || '').toLowerCase().includes(q) || (d.tel || '').includes(q));
+  if(!l.length){ $('dkRoyxat').innerHTML = `<div class="bosh">${DOKONLAR.length ? 'Topilmadi' : "Hali do'kon yo'q — agent birinchi vizitda o'zi qo'shadi"}</div>`; return; }
+  $('dkRoyxat').innerHTML = l.map(d => `<div class="dkq"><div class="bosh2"><b>${esc(d.ism || '—')}</b>`+
+    `<select onchange="dokonSaqla('${d.customer_id}',{agent_id:this.value||null})"><option value="">— agent yo'q —</option>`+
+    AGENTLAR.map(a => `<option value="${a.id}" ${a.id === d.agent_id ? 'selected' : ''}>${esc(a.ism)}</option>`).join('') + `</select></div>`+
+    `<div class="kunlar">${HAFTA.map((k, i) => `<button class="${(d.kunlar || []).includes(i) ? 'on' : ''}" onclick="kunAlmash('${d.customer_id}',${i})">${k}</button>`).join('')}</div>`+
+    `<div style="font-size:12px;color:var(--ink2);margin-top:6px">${esc(d.tel || '')} · `+
+    (d.lat != null ? `<a href="https://maps.google.com/?q=${d.lat},${d.lon}" target="_blank">📍 joyi saqlangan</a> · `+
+      `<a href="#" onclick="event.preventDefault();dokonSaqla('${d.customer_id}',{koord_tozala:true},'Joy tozalansinmi? Keyingi vizitda qayta saqlanadi.')">joyni tozalash</a>`
+      : 'joyi hali saqlanmagan') + `</div></div>`).join('');
+}
+function kunAlmash(cid, i){
+  const d = DOKONLAR.find(x => x.customer_id === cid); const k = new Set(d.kunlar || []);
+  k.has(i) ? k.delete(i) : k.add(i); d.kunlar = [...k].sort(); dokonChiz();
+  dokonSaqla(cid, {kunlar:d.kunlar});
+}
+async function dokonSaqla(cid, o, savol){
+  if(savol && !confirm(savol)) return;
+  const d = await api('/nazorat/dokon/' + encodeURIComponent(cid), o);
+  if(d.ok){ const i = DOKONLAR.findIndex(x => x.customer_id === cid); if(i >= 0) DOKONLAR[i] = d.dokon; dokonChiz(); toast('Saqlandi'); }
+  else toast(d.error || 'Xato');
+}
+
+setInterval(() => { if(TAB === 'kun' && KUN === mahalliyKun() && document.visibilityState === 'visible' && URL_) kunYukla().catch(() => {}); }, 60000);
+tab('kun');
+</script>
+</body>
+</html>

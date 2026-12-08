@@ -2,7 +2,8 @@
    Agent ofisda Wi-Fi'da "Offline yuklash" tugmasini bosadi: barcha rasm va
    ma'lumot keshga tushadi. Keyin supermarketda internetsiz to'liq ishlaydi. */
 const CACHE = 'noyob-planshet-v1';
-const SHELL = ['./', './index.html', './manifest.json', './katalog.json'];
+const SHELL = ['./', './index.html', './manifest.json', './katalog.json',
+               './agent.html', './agent-manifest.json'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -38,7 +39,8 @@ self.addEventListener('fetch', e => {
     fetch(req).then(res => {
       if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
       return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+    }).catch(() => caches.match(req, {ignoreSearch: url.pathname.endsWith('.html')})
+      .then(r => r || caches.match(url.pathname.includes('agent') ? './agent.html' : './index.html')))
   );
 });
 
