@@ -36,21 +36,28 @@ FAQAT_QOLDIQLI = True      # qoldig'i tugaganlar katalogda ko'rinmaydi
 
 # DILLER BRENDLARI (2026-12-08: Noyob MULTIPAK va BAOWANG dilleri bo'ldi).
 # Shu brendlarning tovari katalogda ENG TEPADA turadi — ro'yxat tartibi =
-# ekrandagi tartib. Tovar brendga quyidagilardan biri bo'yicha tegishli deb
-# olinadi: nomi, artikuli, Billz'dagi brendi yoki yetkazuvchisining nomi.
+# ekrandagi tartib. Tovar brendga NOMI yoki ARTIKULI bo'yicha (bo'lmasa
+# Billz'dagi brendi bo'yicha) tegishli deb olinadi.
+# Yetkazuvchi bo'yicha ANIQLANMAYDI: «MULTIPAK STECH» yetkazuvchisi Multipak'dan
+# tashqari BOWANG va GLOSSPAK tovarlarini ham beradi — birinchi urinishda
+# ular hammasi Multipak bo'lib ketgan edi.
+# Billz'da Baowang «BOWANG» deb yozilgan — ikkala yozilish ham tanilsin.
 # Yangi brend qo'shish — shu ro'yxatga bitta qator.
 DILLER = [
     ("MULTIPAK", ("multipak", "multi pak", "мультипак")),
-    ("BAOWANG", ("baowang", "bao wang", "baovang", "баованг", "бао ванг")),
+    ("BAOWANG", ("baowang", "bao wang", "bowang", "bo wang", "baovang", "bovang",
+                 "баованг", "бованг", "бао ванг")),
 ]
 
 
 def diller_brend(p: dict) -> str:
-    matn = " ".join(
-        [p.get("name") or "", p.get("sku") or "", p.get("brand_name") or ""]
-        + [(y.get("name") or "") for y in (p.get("suppliers") or [])]).lower()
+    asosiy = f'{p.get("name") or ""} {p.get("sku") or ""}'.lower()
+    for nom, sozlar in DILLER:                      # avval nom va artikul
+        if any(soz in asosiy for soz in sozlar):
+            return nom
+    brend = (p.get("brand_name") or "").lower()     # keyin Billz brendi
     for nom, sozlar in DILLER:
-        if any(soz in matn for soz in sozlar):
+        if any(soz in brend for soz in sozlar):
             return nom
     return ""
 RASM_OLCHAM = 450
