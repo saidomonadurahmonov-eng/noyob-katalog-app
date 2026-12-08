@@ -47,6 +47,7 @@ DILLER = [
     ("MULTIPAK", ("multipak", "multi pak", "мультипак")),
     ("BAOWANG", ("baowang", "bao wang", "bowang", "bo wang", "baovang", "bovang",
                  "баованг", "бованг", "бао ванг")),
+    ("GLOSSPAK", ("glosspak", "gloss pak", "глосспак")),      # ega 12-08: «Ha, qo'sh»
 ]
 
 
