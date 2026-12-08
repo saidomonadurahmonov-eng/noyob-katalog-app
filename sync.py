@@ -33,6 +33,26 @@ RASM_PAPKA.mkdir(exist_ok=True)
 HOST = "https://api-admin.billz.ai"
 SHOP_ID = "dee67ee3-58cf-4c58-a505-af5fa915640f"   # Склад NOYOB (ombor)
 FAQAT_QOLDIQLI = True      # qoldig'i tugaganlar katalogda ko'rinmaydi
+
+# DILLER BRENDLARI (2026-12-08: Noyob MULTIPAK va BAOWANG dilleri bo'ldi).
+# Shu brendlarning tovari katalogda ENG TEPADA turadi — ro'yxat tartibi =
+# ekrandagi tartib. Tovar brendga quyidagilardan biri bo'yicha tegishli deb
+# olinadi: nomi, artikuli, Billz'dagi brendi yoki yetkazuvchisining nomi.
+# Yangi brend qo'shish — shu ro'yxatga bitta qator.
+DILLER = [
+    ("MULTIPAK", ("multipak", "multi pak", "мультипак")),
+    ("BAOWANG", ("baowang", "bao wang", "baovang", "баованг", "бао ванг")),
+]
+
+
+def diller_brend(p: dict) -> str:
+    matn = " ".join(
+        [p.get("name") or "", p.get("sku") or "", p.get("brand_name") or ""]
+        + [(y.get("name") or "") for y in (p.get("suppliers") or [])]).lower()
+    for nom, sozlar in DILLER:
+        if any(soz in matn for soz in sozlar):
+            return nom
+    return ""
 RASM_OLCHAM = 450
 RASM_SIFAT = 80
 
@@ -218,10 +238,17 @@ def main():
             "guruh": guruh,
             "bolim": bolim or guruh,
             "rasm": bool(url),
+            "brend": diller_brend(p),      # "" = diller brendi emas
         }
         mahsulotlar.append(m)
         if url:
             rasmli.append((pid, url))
+
+    # diller brendlari tepaga (sort barqaror — qolganlarning tartibi o'zgarmaydi)
+    orni = {nom: i for i, (nom, _) in enumerate(DILLER)}
+    mahsulotlar.sort(key=lambda m: orni.get(m["brend"], len(DILLER)))
+    for nom, _ in DILLER:
+        print(f"  diller {nom}: {sum(1 for m in mahsulotlar if m['brend'] == nom)} ta")
 
     print(f"  katalogga yaroqli: {len(mahsulotlar)} | rasmli: {len(rasmli)}")
     print(f"  tashlandi — narxsiz: {tashlandi['narxsiz']}, "
@@ -268,7 +295,8 @@ def main():
         o["aks"] = 1 if m["aksiya"] else 0
         ochiq.append(o)
     (PAPKA / "katalog.json").write_text(json.dumps(
-        {"yangilandi": vaqt, "dokon": "Noyob", "daraxt": daraxt, "mahsulotlar": ochiq},
+        {"yangilandi": vaqt, "dokon": "Noyob", "dillerlar": [n for n, _ in DILLER],
+         "daraxt": daraxt, "mahsulotlar": ochiq},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # --- Narx PIN bilan SHIFRLANADI (narx_enc.json) ---
